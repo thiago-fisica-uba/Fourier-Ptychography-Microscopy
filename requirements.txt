@@ -1,0 +1,7 @@
+fpm-rs==0.2.0b3
+numpy
+scipy
+matplotlib
+tifffile
+psutil
+pytest
