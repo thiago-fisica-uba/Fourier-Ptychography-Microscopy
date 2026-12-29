@@ -22,11 +22,14 @@ python analysis/radius_budget.py orientation --data "$DATA" --results "$RES"
 
 # 4. Change of radius and contrast with each parameter (about 10 min per reconstruction).
 #    Several copies of these commands can run at once, also on several computers that share the results folder.
-python analysis/radius_budget.py run --data "$DATA" --results "$RES" --fields med2 med4 med6                  # 10 h
+python analysis/radius_budget.py run --data "$DATA" --results "$RES" --fields med2 med4 med6 --cases \
+    h+ h- shift+ shift- rot+ rot- na+ na- astig+ astig- defocus+ defocus- null1 no_astig no_pupil mirrored refined   # 9 h
+python analysis/radius_budget.py run --data "$DATA" --results "$RES" --fields med2 med6 --cases tiles tiles_refined   # 40 min
+python analysis/radius_budget.py run --data "$DATA" --results "$RES" --fields med2 --cases repeat1 null2              # 20 min
 python analysis/radius_budget.py run --data "$DATA" --results "$RES" --cases base half_A half_B own_pose own_pupil   # 3 h
 python analysis/radius_budget.py iterations --data "$DATA" --results "$RES" --fields med2                         # 1 h
 
-# 5. One field in red and green (1 h)
+# 5. One field in red and green (1 h), and the green one again with the array height found in red (15 min)
 FPM_COLOURS="unpacked/11-13 colores" FPM_COLOURS_BACKGROUND="$DATA/fondo(rojo)" \
     python analysis/fpm_pipeline.py --mode paper_extra --tasks colours --data "$DATA" --results "$RES"
 
