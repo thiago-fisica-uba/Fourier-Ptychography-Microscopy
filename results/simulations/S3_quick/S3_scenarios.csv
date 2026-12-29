@@ -1,0 +1,10 @@
+scenario,realisations,phase_noise_mrad,R_error_median_pct,R_error_sigma_pct,spheres
+ideal,1,37.2633,-0.850385,0.0852329,5
+shot,1,26.7142,-0.777982,0.232505,5
+read + ADC,1,31.2369,-0.635072,0.165125,5
+fixed pattern,1,27.6651,-0.785364,0.254346,5
+camera,1,25.997,-0.709349,0.0342534,5
+"camera, exposure / 10",1,48.3636,-0.460207,0.0664335,5
+"camera, exposure / 100",1,149.642,2.74136,0.600336,5
+unequal LEDs,1,35.9353,-0.245419,0.130863,5
+stray light,1,28.7353,-0.792034,0.316087,5

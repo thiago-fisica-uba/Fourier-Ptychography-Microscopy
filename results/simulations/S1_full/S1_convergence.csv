@@ -1,0 +1,49 @@
+data,solver,iterations,field_error,objective
+ideal,Fpie,1,0.291122,0.00231761
+ideal,Fpie,2,0.15642,0.000117663
+ideal,Fpie,5,0.150711,1.02207e-05
+ideal,Fpie,10,0.137901,6.38244e-06
+ideal,Fpie,20,0.116201,2.34923e-06
+ideal,Fpie,50,0.0917496,9.17204e-08
+ideal,Fpie,100,0.0850228,3.46545e-08
+ideal,Fpie,200,0.0771783,2.57683e-08
+ideal,Epry,1,0.378094,0.00465098
+ideal,Epry,2,0.457038,0.00537673
+ideal,Epry,5,0.489258,0.00226653
+ideal,Epry,10,0.27489,0.000235197
+ideal,Epry,20,0.165309,3.54364e-05
+ideal,Epry,50,0.112506,3.48225e-06
+ideal,Epry,100,0.0892088,3.81248e-08
+ideal,Epry,200,0.0807439,2.85287e-08
+ideal,Poisson gradient,1,4.98452,0.992026
+ideal,Poisson gradient,2,0.46224,0.0871811
+ideal,Poisson gradient,5,0.197366,0.0139795
+ideal,Poisson gradient,10,0.17129,0.013679
+ideal,Poisson gradient,20,0.163614,0.0134537
+ideal,Poisson gradient,50,0.159116,0.0133048
+ideal,Poisson gradient,100,0.154711,0.0132478
+ideal,Poisson gradient,200,0.147072,0.0132008
+camera noise,Fpie,1,0.326552,0.00235233
+camera noise,Fpie,2,0.179527,0.000147993
+camera noise,Fpie,5,0.180172,1.79384e-05
+camera noise,Fpie,10,0.177823,1.38179e-05
+camera noise,Fpie,20,0.170848,1.05376e-05
+camera noise,Fpie,50,0.14227,5.75802e-06
+camera noise,Fpie,100,0.106342,5.22927e-06
+camera noise,Fpie,200,0.0811312,5.06286e-06
+camera noise,Epry,1,0.389536,0.00470402
+camera noise,Epry,2,0.409978,0.00428968
+camera noise,Epry,5,0.47434,0.00272159
+camera noise,Epry,10,0.490926,0.00171539
+camera noise,Epry,20,0.450193,0.00218119
+camera noise,Epry,50,0.343592,0.00104952
+camera noise,Epry,100,0.247926,0.000727708
+camera noise,Epry,200,0.230587,0.000522892
+camera noise,Poisson gradient,1,5.74877,0.948819
+camera noise,Poisson gradient,2,0.511413,0.111345
+camera noise,Poisson gradient,5,0.199057,0.0141996
+camera noise,Poisson gradient,10,0.177993,0.0140525
+camera noise,Poisson gradient,20,0.173414,0.0139499
+camera noise,Poisson gradient,50,0.169279,0.0138033
+camera noise,Poisson gradient,100,0.165209,0.0136985
+camera noise,Poisson gradient,200,0.159932,0.0136211

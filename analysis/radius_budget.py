@@ -8,8 +8,9 @@ This is the central measurement of the paper. It uses the reconstruction, the re
    its own calibration instead of the shared one. The change of R is the error that the real, observed variation of the
    calibration produces: no step size has to be chosen.
 2. ONE-PARAMETER PERTURBATIONS (`PERTURBATIONS`). One parameter of the shared calibration is moved by ± a fixed step and
-   everything else is kept. The odd part of the ± pair gives the linear response and the even part the quadratic one; evaluated at the measured spread of that parameter
-   between fields they give the error of R that the real calibration error produces. The same is done for Δn.
+   everything else is kept. The odd part of the ± pair gives the linear response and the even part the quadratic one;
+   evaluated at the measured spread of that parameter between fields they give the error of R that the real calibration
+   error produces. The same is done for Δn.
 
 The scatter that is not a calibration effect is measured by the null cases: the same input reconstructed twice (`repeat1`)
 and two reconstructions with a random 5 % of the LEDs left out (`null1`, `null2`). `half_A` and `half_B` measure the same
@@ -20,6 +21,7 @@ Usage (after `python fpm_pipeline.py --mode multi --data DATA --results RES`):
     python radius_budget.py calibrate --data DATA --results RES [--fields med1 med2 ...]   # minutes per field
     python radius_budget.py iterations --data DATA --results RES --fields med1 med3        # about 25 min per field
     python radius_budget.py run       --data DATA --results RES [--fields ...] [--cases ...] [--shard i/n]
+    python radius_budget.py green     --data DATA --results RES    # 15 min; after the task `colours`, with FPM_COLOURS set
     python radius_budget.py summary   --data DATA --results RES                              # seconds
 Every (field, case) is one file in <RES>/6_radius_budget/units; what exists is not computed again, so a run can be stopped,
 resumed or split between processes and computers. One unit is one full reconstruction (about 10 min on one core).
@@ -50,7 +52,7 @@ PERTURBATIONS = {
 NULL_CASES = ("repeat1", "null1", "null2")
 SWAP_CASES = ("own_pose", "own_pupil")
 REMOVE_CASES = ("no_astig", "no_pupil")
-# Discrete choices that leave the image error almost unchanged: `mirrored`, the camera image reflected with respect to the LED
+# Discrete choices: `mirrored`, the camera image reflected with respect to the LED
 # array, with pose and pupil calibrated in that wrong orientation; `refined`, the pupil refined by EPRY from the calibrated one
 CHOICE_CASES = ("mirrored", "refined")
 # The same field reconstructed in tiles of TILE_PX pixels, each on its own, with the calibrated pupil (`tiles`) or refining it in
@@ -384,6 +386,28 @@ def task_iterations(P, cfg, sets, paths, fields):
                   f"fit χ² {np.nanmedian(parts[i]['chi2_red']):.1f}", flush=True)
 
 
+def task_green(P, cfg, paths):
+    """The green field (task `colours` of the pipeline) reconstructed again with the array height found in red. The array does
+    not move between colours, so the two heights should agree. The direction of the central beam (shift over height), the
+    rotation and the NA of the green calibration are kept and the pupil is calibrated again."""
+    cache = {c: os.path.join(os.path.dirname(paths["fields"]), "5_paper_extra", "colours", c, "cache") for c in ("rojo", "verde")}
+    stage = lambda colour, name: P._read_stage(cache[colour], name)[0]
+    red, green, base = stage("rojo", "geometry"), stage("verde", "geometry"), stage("verde", "reconstruction")
+    c = replace(cfg, data_path=os.path.join(P.COLOURS_ROOT, "verde"), lambda_um=0.525, tile_threads=1)
+    stack = P._load_stack(c, stage("verde", "sensor"))
+    idx, scale = np.arange(len(stack.row)), red.t_m[2] / green.t_m[2]
+    geo = replace(green, t_m=(green.t_m[0] * scale, green.t_m[1] * scale, red.t_m[2]), diag={})
+    geo.aberr_um, _ = P.calibrate_pupil(stack, c, idx, geo)
+    rec = P.reconstruct_dataset(stack, c, leds=idx, geo=geo)
+    table, fit = stage("verde", "reclassification"), stage("verde", "metrology")
+    ks = np.flatnonzero(np.asarray(stage("verde", "statistics")["sel"], bool))
+    part = measure_particles(P, rec, table, ks, fit["R_um"], c)
+    cost = rec["history"][0][-1, 1] / base["history"][0][-1, 1]
+    np.savez_compressed(os.path.join(paths["out"], "green_red_height.npz"), k=ks, cost_ratio=cost, aberr_um=geo.aberr_um, h_mm=-geo.t_m[2] * 1e3, **part)
+    print(f"  green with h = {-geo.t_m[2] * 1e3:.2f} mm: {len(ks)} particles, R ratio {np.nanmedian(part['R_um'] / fit['R_um'][ks]):.3f}, "
+          f"Δn ratio {np.nanmedian(part['dn'] / fit['dn'][ks]):.3f}, cost ratio {cost:.3f}")
+
+
 # ================================================================================================ 3. statistics
 def read_units(paths):
     """{(field, case): unit} of everything computed so far."""
@@ -580,7 +604,7 @@ def task_summary(P, paths):
 # ================================================================================================ command line
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[1], formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("task", choices=("orientation", "calibrate", "iterations", "run", "summary"))
+    p.add_argument("task", choices=("orientation", "calibrate", "iterations", "run", "green", "summary"))
     p.add_argument("--data", required=True, help="folder with one subfolder per field (as for fpm_pipeline.py)")
     p.add_argument("--results", required=True, help="results folder of `fpm_pipeline.py --mode multi`")
     p.add_argument("--fields", nargs="+", help="fields to process (default: all)")
@@ -598,6 +622,8 @@ def main(argv=None):
         task_calibrate(P, cfg, sets, paths, fields)
     elif a.task == "iterations":
         task_iterations(P, cfg, sets, paths, fields)
+    elif a.task == "green":
+        task_green(P, cfg, paths)
     elif a.task == "run":
         i, n = (int(x) for x in a.shard.split("/"))
         task_run(P, cfg, sets, paths, fields, a.cases, (i, n))

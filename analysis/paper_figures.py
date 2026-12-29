@@ -7,7 +7,7 @@ Usage:
     python paper_figures.py --data DATA --results RES [--simulations SIM] [--out OUT]
 
 Output in OUT (default <RES>/7_final):
-    fig1_measurement … fig5_population, figS_iterations (.pdf and .png)   one function each, `figure_1` … `figure_6`
+    fig1_measurement … fig5_population, figS_iterations, figS_colours (.pdf and .png)   one function each, `figure_1` … `figure_7`
     numbers.json                                         every number quoted in the text, by name
     numbers.tex                                          the same as LaTeX macros
     particles.csv                                        one row per sphere used in the statistics
@@ -273,10 +273,11 @@ def figure_1(ctx, pop):
 
 
 # ================================================================================================ figure 2: what moves the radius
-def simulated_units(ctx):
-    """Spheres of the simulated sweep (S7) in the form of `radius_budget.read_units`: {(field, case): columns}."""
+def simulated_units(ctx, contrast=""):
+    """Spheres of the simulated sweep (S7) in the form of `radius_budget.read_units`: {(field, case): columns}. `contrast`:
+    "_dn0.022" for the sweep with the contrast of most measured particles, "" for the one with 0.045."""
     units = {}
-    for r in ctx.simulation("S7", "S7_spheres"):
+    for r in read_rows(os.path.join(ctx.sim or "", f"S7_full{contrast}", "S7_spheres.csv")):
         units.setdefault((r["seed"], r["case"]), []).append(r)
     out = {}
     for key, rows in units.items():
@@ -303,13 +304,17 @@ def put_changes(ctx, changes, prefix=""):
 
 
 def results_of(ctx):
-    """(changes, budget) of the measured data and of the simulation; the second budget uses the MEASURED spread of the parameters."""
+    """(changes, budget) of the measured data, of the simulation with contrast 0.022 and of the one with 0.045. The budgets of
+    the simulations use the MEASURED spread of the parameters. Cases with fewer than ten particles left are dropped."""
     if not hasattr(ctx, "_results"):
-        measured, simulated = (B.summary_rows(u, ctx.calib, np.random.default_rng(SEED)) for u in (ctx.units, simulated_units(ctx)))
-        measured, simulated = (percent(measured[0]), measured[1]), (percent(simulated[0]), simulated[1])
-        put_changes(ctx, measured[0])
-        put_changes(ctx, simulated[0], "Sim")
-        for rows, tag in ((measured[1], ""), (simulated[1], "Sim")):
+        out = []
+        for units, tag in ((ctx.units, ""), (simulated_units(ctx, "_dn0.022"), "Sim"), (simulated_units(ctx), "SimHigh")):
+            changes, budget = B.summary_rows(units, ctx.calib, np.random.default_rng(SEED))
+            changes = [r for r in percent(changes) if r["n_particles"] >= 10]
+            put_changes(ctx, changes, tag)
+            out.append((changes, budget))
+        measured, simulated, simulated_high = out
+        for rows, tag in ((measured[1], ""), (simulated[1], "Sim"), (simulated_high[1], "SimHigh")):
             for r in rows:
                 key = f"{tag}{r['observable'].capitalize()}{r['parameter'].capitalize()}"
                 ctx.put(**{f"u{key}": r["u_pct"], f"u{key}Lo": r["u_lo"], f"u{key}Hi": r["u_hi"], f"odd{key}": r["odd_pct"], f"even{key}": r["even_pct"]})
@@ -317,7 +322,7 @@ def results_of(ctx):
                 u = [r["u_pct"] for r in rows if r["observable"] == obs]
                 if u:
                     ctx.put(**{f"u{tag}{obs.capitalize()}Total": float(np.sqrt(np.sum(np.square(u)))), f"u{tag}{obs.capitalize()}Max": max(u)})
-        ctx._results = (measured, simulated)
+        ctx._results = (measured, simulated, simulated_high)
         for obs in ("R", "dn"):                                   # pupil refined in every tile against the same tiles with it fixed
             g = B.paired_changes(ctx.units, "tiles_refined", obs, reference="tiles")
             if g:
@@ -364,7 +369,7 @@ def figure_2(ctx, pop):
     """The main result: the error of (a) the radius and (b) the contrast that the real calibration error of each parameter
     produces, measured and simulated; (c) every field reconstructed with its own calibration instead of the shared one."""
     import matplotlib.pyplot as plt
-    (_, measured), (_, simulated) = results_of(ctx)
+    (_, measured), (_, simulated), _ = results_of(ctx)
     if not measured:
         return print("  fig2: no ± pairs yet")
     fig = plt.figure(figsize=(WIDTH, 3.75))
@@ -438,7 +443,9 @@ def figure_3(ctx, pop):
             tests[f] = ctx.P._json_load(path)
     fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 2.35), gridspec_kw=dict(wspace=0.26, width_ratios=(1.3, 1)))
     # (a) discrete choices: change of radius and contrast, measured and simulated
-    (measured, _), (simulated, _) = results_of(ctx)
+    (measured, _), (simulated, _), (simulated_high, _) = results_of(ctx)
+    done = {r["case"] for r in simulated}                          # mirrored camera: no sphere of contrast 0.022 can be fitted
+    simulated = simulated + [r for r in simulated_high if r["case"] not in done]
     cases = (("mirrored", "mirrored camera"), ("no_pupil", "no pupil calibration"), ("no_astig", "no astigmatism"),
              ("tiles_refined", "pupil refined,\n100-pixel tiles"), ("refined", "pupil refined,\nwhole field"))
     # refining the pupil in tiles is compared with the same tiles and the pupil fixed; simulated: S10, 100 pixels, low contrast
@@ -504,7 +511,7 @@ def figure_6(ctx, pop):
         c.plot(steps, change, ls, marker=marker, ms=2.8, color=colour, mew=0, label=f"{mode} pupil, field {field_number(field)}")
         d.plot(steps, 100 * (chi2 / chi2[0] - 1), ls, marker=marker, ms=2.8, color=colour, mew=0)
         key = f"{mode.capitalize()}{'ABCDEFGHIJK'[field_number(field) - 1]}"
-        ctx.put(**{f"itR{key}": float(change[-1]), f"itRsixty{key}": float(change[list(steps).index(60)]), f"itChi{key}": float(100 * (chi2[-1] / chi2[0] - 1)),
+        ctx.put(**{f"itR{key}": float(change[-1]), f"itRlate{key}": float(change[-1] - change[list(steps).index(60)]), f"itChi{key}": float(100 * (chi2[-1] / chi2[0] - 1)),
                    f"itMaxR{key}": float(100 * np.abs(R[-1, ok] / R[0, ok] - 1).max()), f"itN{key}": int(ok.sum())})
     c.axhline(0, color="k", lw=0.4)
     c.set(xlabel="iterations", ylabel="change of the radius (%)", xscale="log")
@@ -547,7 +554,7 @@ def figure_4(ctx, pop):
             ax.axhline(m, color=BLUE, lw=0.9)
             ax.axhline(0, color="k", lw=0.4)
             lim = 1.15 * np.percentile(np.abs(v), 98)
-            ax.set(xlabel="radius (µm)", ylabel=f"{name}, half A $-$ half B (%)", ylim=(-lim, lim))
+            ax.set(xlabel="radius (µm)", ylabel=f"{name}, A $-$ B (%)", ylim=(-lim, lim))
             by_field = [np.median(v[np.array(fields) == f]) for f in dict.fromkeys(fields)]
             ctx.put(**{f"half{key}Median": 100 * float(np.expm1(m / 100)), f"half{key}Sd": w, f"half{key}One": w / np.sqrt(2), f"half{key}Outside": int((np.abs(v) > lim).sum()),
                        f"half{key}SameSign": int(sum(np.sign(q) == np.sign(m) for q in by_field))})
@@ -684,11 +691,12 @@ def write_tables(ctx, counts):
             rows.append((r"\midrule " if name == "mean" else "") + f"{name} & & {q('h_mm', 1)} & {z('tx_mm', 2)} & {z('ty_mm', 2)} & {z('rot_deg', 2)} & {q('na', 4)} & "
                         f"{q('defocus_um', 0)} & {q('astig_um', 0)} & {z('axis_deg', 0)}")
     table("tableS_calibration", "rrrrrrrrrr", r"Field & circles & $h$ (mm) & $t_x$ (mm) & $t_y$ (mm) & $\theta$ ($^\circ$) & NA & $D$ (\textmu m) & $A$ (\textmu m) & axis ($^\circ$)", rows)
-    (measured, _), (simulated, _) = results_of(ctx)
-    m, q = ({r["case"]: r for r in x} for x in (measured, simulated))
+    m, q, z = ({r["case"]: r for r in x} for x, _ in results_of(ctx))
     cell = lambda v, case, o: f"{sign(v[case][o + '_pct'], 1)} [{sign(v[case][o + '_lo'], 1)}, {sign(v[case][o + '_hi'], 1)}]" if case in v else "--"
-    table("tableS_changes", "lrllll", r"Assumed calibration & fields & \multicolumn{2}{c}{Change of $R$ (\%)} & \multicolumn{2}{c}{Change of $\Delta n$ (\%)} \\ & & measured & simulated & measured & simulated",
-          [f"{label} & {m[c]['n_fields'] if c in m else 0} & {cell(m, c, 'R')} & {cell(q, c, 'R')} & {cell(m, c, 'dn')} & {cell(q, c, 'dn')}" for c, label in CASE_LABELS.items() if c in m or c in q])
+    value = lambda v, case, o: sign(v[case][o + "_pct"], 1) if case in v else "--"
+    table("tableS_changes", "lrlrrlrr", r"Assumed calibration & fields & \multicolumn{3}{c}{Change of $R$ (\%)} & \multicolumn{3}{c}{Change of $\Delta n$ (\%)} \\ & & measured & sim. & sim. & measured & sim. & sim. \\ & & & 0.022 & 0.045 & & 0.022 & 0.045",
+          [f"{label} & {m[c]['n_fields'] if c in m else 0} & {cell(m, c, 'R')} & {value(q, c, 'R')} & {value(z, c, 'R')} & {cell(m, c, 'dn')} & {value(q, c, 'dn')} & {value(z, c, 'dn')}"
+           for c, label in CASE_LABELS.items() if c in m or c in q])
     reasons = (("extended object (dust, fibre, bubble) or halo", ("artifact",)), ("closer than \\qty{5}{\\um} to the edge of the field", ("border",)),
                ("no contrast (fitted phase below \\qty{0.6}{rad}) or no convergence", ("not_sphere",)), ("phase below that of DMSO: debris", ("negative",)),
                ("$R<\\qty{1.5}{\\um}$", ("small",)), ("$\\Delta n$ outside 0.015--0.070", ("dn_low", "strong")), ("closer than \\qty{2}{\\um} to another particle", ("close",)),
@@ -699,6 +707,66 @@ def write_tables(ctx, counts):
     listed.append(("fit window cut by the edge or by a neighbour, or a parameter at a bound", total - used - sum(n for _, n in listed)))
     table("tableS_selection", "lr", "Reason & Candidates", [f"detected & {total}"] + [f"\\quad {t} & $-{n}$" for t, n in listed] + [f"spheres in the statistics & {used}"])
     ctx.put(nCandidates=total)
+
+
+def figure_7(ctx, pop):
+    """Supplement: radius and contrast of the same particles in green and in red (task `colours` of the pipeline)."""
+    folder = os.path.join(os.path.dirname(ctx.paths["fields"]), "5_paper_extra", "colours")
+    v, index = {}, {}
+    for c in ("rojo", "verde"):
+        cache = os.path.join(folder, c, "cache")
+        if not os.path.exists(os.path.join(cache, "statistics.json")):
+            return print("  figS_colours: run the task `colours` of fpm_pipeline.py first")
+        table, fit, stat, geo = (ctx.P._read_stage(cache, n)[0] for n in ("reclassification", "metrology", "statistics", "geometry"))
+        k = np.flatnonzero(np.asarray(stat["sel"], bool) & (np.nan_to_num(fit["chi2_red"], nan=np.inf) < ctx.cfg.stat_chi2_max) & (np.asarray(table["peak_phase"]) > 0))
+        index[c] = k
+        v[c] = (np.c_[fit["x0_um"][k], fit["y0_um"][k]], fit["R_um"][k], fit["dn"][k])
+        split = B.split_pupil(geo.aberr_um)
+        name = {"rojo": "Red", "verde": "Green"}[c]
+        ctx.put(**{f"col{name}H": -geo.t_m[2] * 1e3, f"col{name}Defocus": split[0], f"col{name}Astig": split[1], f"col{name}N": len(k), f"col{name}NA": geo.na,
+                   f"col{name}R": float(np.median(v[c][1])), f"col{name}Dn": float(np.median(v[c][2]))})
+    (p1, R1, n1), (p2, R2, n2) = v["rojo"], v["verde"]
+    shift = np.zeros(2)
+    for tol in (6.0, 2.0, 1.0):                                   # common displacement of the field, refined twice
+        d = np.hypot(*(p2[None] - shift - p1[:, None]).transpose(2, 0, 1))
+        i, j = np.arange(len(p1)), d.argmin(1)
+        ok = d[i, j] < tol
+        shift = np.median(p2[j[ok]] - p1[i[ok]], 0)
+    i, j, rng = i[ok], j[ok], np.random.default_rng(SEED)
+    for name, x in (("R", np.log(R2[j] / R1[i])), ("Dn", np.log(n2[j] / n1[i])), ("Vol", np.log(R2[j] ** 3 * n2[j] / (R1[i] ** 3 * n1[i])))):
+        boot = np.median(x[rng.integers(0, len(x), (4000, len(x)))], 1)
+        ctx.put(**{f"col{name}Ratio": 100 * float(np.expm1(np.median(x))), f"col{name}RatioLo": 100 * float(np.expm1(np.percentile(boot, 2.5))),
+                   f"col{name}RatioHi": 100 * float(np.expm1(np.percentile(boot, 97.5))), f"col{name}Sd": 100 * robust_sd(x)})
+    ctx.put(colN=len(i))
+    path, a = os.path.join(ctx.paths["out"], "green_red_height.npz"), np.empty((0, 4))
+    if os.path.exists(path):                                      # green reconstructed with the height found in red
+        with np.load(path) as z:
+            new = {int(k): (R, dn) for k, R, dn, f in zip(z["k"], z["R_um"], z["dn"], z["flag"]) if f == 0 and np.isfinite(R)}
+            ctx.put(colFixedCost=100 * (float(z["cost_ratio"]) - 1))
+        pairs = [(R1[a], n1[a], *new[int(index["verde"][b])]) for a, b in zip(i, j) if int(index["verde"][b]) in new]
+        a = np.array(pairs)
+        ctx.put(colFixedN=len(a), colFixedRRatio=100 * float(np.median(a[:, 2] / a[:, 0]) - 1), colFixedDnRatio=100 * float(np.median(a[:, 3] / a[:, 1]) - 1),
+                colFixedVolRatio=100 * float(np.median((a[:, 2] / a[:, 0]) ** 3 * a[:, 3] / a[:, 1]) - 1))
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.3), gridspec_kw=dict(wspace=0.35))
+    for ax, x, y, m, name, letter in ((axes[0], R1[i], R2[j], 0, "radius {} (µm)", "a"), (axes[1], n1[i], n2[j], 1, "contrast {}", "b")):
+        both = np.concatenate((x, y, a[:, m + 2]))
+        lim = (0.92 * both.min(), 1.05 * both.max())
+        ax.plot(lim, lim, color="k", lw=0.5)
+        ax.plot(x, y, "o", ms=2.6, color=GREEN, alpha=0.7, mew=0, label="own calibration")
+        if len(a):
+            ax.plot(a[:, m], a[:, m + 2], "o", ms=2.8, mfc="none", mec="0.35", mew=0.5, label="height of the red one")
+        ax.set(xlim=lim, ylim=lim, aspect="equal", xlabel=name.format("in red"), ylabel=name.format("in green"))
+        panel(ax, letter, -0.12)
+    axes[0].legend(loc="upper left", fontsize=6, frameon=False, title="green field with", title_fontsize=6)
+    save(fig, ctx, "figS_colours")
+
+
+def simulated_halves(ctx):
+    for sub, tag in (("S7_full_dn0.022", "Low"), ("S7_full", "High")):
+        for r in read_rows(os.path.join(ctx.sim or "", sub, "S7_halves.csv")):
+            if r["quantity"] in ("R", "dn"):
+                ctx.put(**{f"simHalf{r['quantity'].capitalize()}{tag}": r["A_over_B_pct"], f"simHalf{r['quantity'].capitalize()}Sd{tag}": r["scatter"]})
 
 
 def write_numbers(ctx):
@@ -718,7 +786,7 @@ def main(argv=None):
     p.add_argument("--results", required=True)
     p.add_argument("--simulations", help="output folder of fpm_simulations.py")
     p.add_argument("--out")
-    p.add_argument("--only", nargs="+", type=int, default=[1, 2, 3, 4, 5, 6], help="figures to draw")
+    p.add_argument("--only", nargs="+", type=int, default=[1, 2, 3, 4, 5, 6, 7], help="figures to draw")
     a = p.parse_args(argv)
     ctx = Context(a.data, a.results, a.simulations, a.out or os.path.join(a.results, "7_final"))
     style()
@@ -727,6 +795,7 @@ def main(argv=None):
     for n in a.only:
         globals()[f"figure_{n}"](ctx, pop)
     write_tables(ctx, counts)
+    simulated_halves(ctx)
     write_numbers(ctx)
 
 

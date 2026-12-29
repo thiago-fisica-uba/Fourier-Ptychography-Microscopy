@@ -22,7 +22,7 @@ python analysis/radius_budget.py orientation --data "$DATA" --results "$RES"
 
 # 4. Change of radius and contrast with each parameter (about 10 min per reconstruction).
 #    Several copies of these commands can run at once, also on several computers that share the results folder.
-python analysis/radius_budget.py run --data "$DATA" --results "$RES" --fields med2 med6                       # 7 h
+python analysis/radius_budget.py run --data "$DATA" --results "$RES" --fields med2 med4 med6                  # 10 h
 python analysis/radius_budget.py run --data "$DATA" --results "$RES" --cases base half_A half_B own_pose own_pupil   # 3 h
 python analysis/radius_budget.py iterations --data "$DATA" --results "$RES" --fields med2                         # 1 h
 
@@ -30,9 +30,12 @@ python analysis/radius_budget.py iterations --data "$DATA" --results "$RES" --fi
 FPM_COLOURS="unpacked/11-13 colores" FPM_COLOURS_BACKGROUND="$DATA/fondo(rojo)" \
     python analysis/fpm_pipeline.py --mode paper_extra --tasks colours --data "$DATA" --results "$RES"
 
+FPM_COLOURS="unpacked/11-13 colores" python analysis/radius_budget.py green --data "$DATA" --results "$RES"
+
 # 6. Simulations (S7 is the longest: 23 cases of about 2 min in each of 4 to 8 fields). See simulations/README.md
-python simulations/fpm_simulations.py S6 S7 S8 S10 --size full --out "$SIM"
-python simulations/fpm_simulations.py S1 S2 S3 S4 S5 S9 --size quick --out "$SIM"
+python simulations/fpm_simulations.py S4 S6 S7 S8 S10 --size full --out "$SIM"
+python simulations/fpm_simulations.py S7 --size full --contrast 0.022 --out "$SIM"
+python simulations/fpm_simulations.py S1 S2 S3 S5 S9 --size quick --out "$SIM"
 
 # 7. Final figures and every number, from what is saved (1 min)
 python analysis/radius_budget.py summary --data "$DATA" --results "$RES"

@@ -1,0 +1,7 @@
+seed,case,dzx_um,dzy_um,dz45_um,R_change_pct,dn_median,chi2_fit_median,spheres_accepted,heldout_chi2
+seed00,base,110,36,-9,0,0.0216229,1.4513,20,1.0128
+seed00,recalibrated,114.546,38.092,-8.339,0.774664,0.0209323,1.54473,20,1.01275
+seed00,mirrored,78.0738,30.4394,8.05474,nan,nan,14.6691,0,1.01292
+seed01,base,110,36,-9,0,0.0220976,1.4312,20,1.01999
+seed01,recalibrated,110.694,37.7146,-8.87459,0.194083,0.0217477,1.44458,20,1.02053
+seed01,mirrored,76.2727,28.8899,6.7229,nan,nan,13.5697,0,1.02069

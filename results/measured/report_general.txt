@@ -1,0 +1,48 @@
+Fields: 11 (med1, med2, med3, med4, med5, med6, med7, med8, med9, med10, med11)
+POOLED R: N = 220 (χ² outliers 0), mean = 2.137 ± 0.054 µm (particle bootstrap ⊕ syst.); with hierarchical bootstrap (fields and particles) ⊕ syst. ± 0.069 µm, 95% CI [2.007, 2.280]; intrinsic spread 0.407 µm; lognormal median 2.100 µm; ΔAIC(logn−norm) = -16.8; z vs D_nom = -6.7
+MEAN OF THE MEANS (each field weighs equally; ± between-field scatter/√k): R = 2.180 ± 0.050 µm (11 fields); h = 4.950 ± 0.229 µm (11 fields)
+STATISTICS OF THE STATISTICS (one entry per field; standard u):
+  mean radius (10 fields): weighted mean 2.1250 ± 0.0247; random effects 2.1489 ± 0.0431 (τ = 0.0971); mean of the means 2.1926 ± 0.0529; Q = 21.9 (dof 9, p = 0.00923), I² = 59 %
+  intrinsic spread of R (10 fields): weighted mean 0.3604 ± 0.0144; random effects 0.3613 ± 0.0186 (τ = 0.0295); mean of the means 0.4087 ± 0.0508; Q = 12.4 (dof 9, p = 0.189), I² = 28 %
+  index contrast (10 fields): weighted mean 0.0211 ± 0.0003; random effects 0.0211 ± 0.0005 (τ = 0.0011); mean of the means 0.0218 ± 0.0005; Q = 19.8 (dof 9, p = 0.0189), I² = 55 %
+  mean height (10 fields): weighted mean 4.4990 ± 0.0512; random effects 4.6417 ± 0.1173 (τ = 0.3002); mean of the means 4.7497 ± 0.1245; Q = 37.5 (dof 9, p = 2.14e-05), I² = 76 %
+  particle density (11 fields): weighted mean 56.8082 ± 4.5912; random effects 94.8962 ± 17.0548 (τ = 53.0321); mean of the means 101.9855 ± 25.1166; Q = 121.9 (dof 10, p = 2.08e-21), I² = 92 %
+POOLED h_φ: N = 220, mean = 4.567 ± 0.698 µm, spread 0.900 µm
+Shape of R (truncated at R̂ ≥ 1.5 µm, with per-particle error): N = 220, sample skewness g1 = 0.65 [0.18, 1.11], R̂ ≤ 2.5 µm: 80 % [75, 85] (95 % CI)
+  normal    ΔAIC   0.0  weight 0.65  population: mean 1.95, median 1.95, mode 1.95 µm, g1 0.00, below the cutoff 20 %; predicts R̂ ≤ 2.5: 81 %
+  lognormal ΔAIC   4.0  weight 0.09  population: mean 2.07, median 2.03, mode 1.93 µm, g1 0.67, below the cutoff 8 %; predicts R̂ ≤ 2.5: 82 %
+  gamma     ΔAIC   1.8  weight 0.26  population: mean 2.05, median 2.01, mode 1.94 µm, g1 0.45, below the cutoff 11 %; predicts R̂ ≤ 2.5: 82 %
+QUANTITIES THAT DO NOT USE Δn̂ (M10-M14; h_φ in M9 = 2R̂·φ_peak/φ_fit by construction):
+  model-free: 751 candidates measured, 338 valid; table in 3_general/no_fit.csv
+  M10: 2110 fitted candidates (close 24, dn_low 24, isolated 251, negative 314, not_sphere 1359, small 134, strong 4); in the statistics 233: Spearman(R̂, Δn̂) = 0.21; median u(R)/R = 0.6 %, u(Δn)/Δn = 1.5 %
+  M11: 219 particles (statistics, not outliers, clear disk): main branch 192, high branch 27 (cut Δn_nofit = 0.032)
+       OPD ∝ R̂^p (main branch): p = 0.97 [0.86, 1.09] (sphere or fixed-proportion shape: 1)
+       a_m/R̂ = 1.017 [1.004, 1.032]; R_g/R̂ (R̂ ≥ 1.9) = 1.130 [1.092, 1.162]; simulated sphere (R 1.9-4.6): a_m/R in [0.989, 1.017], R_g/R in [0.994, 1.006]
+       Δn MEDIAN OF ALL: no fit 0.0230 [0.0217, 0.0239], fitted 0.0218 [0.0216, 0.0222] (95 % CI, N = 219)
+       model-free Δn (main branch) = 0.0217 [0.0209, 0.0229] (95 % CI); simulated-sphere bias ×[0.950, 1.033]; R_g(6.5 µm)/R_g(4 µm) = 1.270 (sensitivity to the integration radius)
+       off scale in the figure (drawn at the edge, but INCLUDED in medians and slope): (a) 0, (b) 0 points; (c) model-free Δn 19 off scale, Δn̂ 15 off scale
+  M12: χ²_red vs φ_fit: Spearman ρ = 0.52 (p = 1.2e-16); median φ_peak/φ_fit 1.059 (Spearman ρ = -0.13 (p = 0.048)); Δẑ vs R̂: Spearman ρ = 0.15 (p = 0.029)
+  M9 identity: max |h_φ/2R̂ − φ_peak/φ_fit| = 4.4e-16 (0 = h_φ adds no information about the height)
+  M13: checkerboard, 1124 pairs: σ_rob(ΔR̂) = 0.1434 µm → σ of one measurement ≈ 0.1014 µm (median statistical u of the fit 0.0185 µm; the halves share the bright field, so this is a lower bound); |ΔR/u_c| < 2 in 46.6 %, σ_rob(ΔR/u_c) = 3.31
+  M14 (model-free, by group):
+       median a_m [µm]: statistics, main branch: 2.15 (N 192); statistics, high branch: 2.54 (N 27); strong (Δn̂ > 0.07): 1.63 (N 2); small (R̂ < 1.5): 1.48 (N 69); dn_low: 3.99 (N 18); accepted, excluded: 2.61 (N 27)
+       median model-free Δn: statistics, main branch: 0.0217; statistics, high branch: 0.0414; strong (Δn̂ > 0.07): 0.2046; small (R̂ < 1.5): 0.0252; dn_low: 0.0127; accepted, excluded: 0.0275
+       median shape a_m/R_g (R_g ≥ 1.9; simulated sphere in [0.987, 1.020]): statistics, main branch: 0.817; statistics, high branch: 0.955; strong (Δn̂ > 0.07): —; small (R̂ < 1.5): 0.448; dn_low: 0.958; accepted, excluded: 0.924
+Between fields (R̄, statistics only): weighted mean 2.125 ± 0.025 µm; Q = 21.89 (dof 9, p = 0.00923), I² = 59 %, τ = 0.097 µm; random effects 2.149 ± 0.043 µm (⊕ common syst. ± 0.064)
+Distribution of R across fields: Kruskal-Wallis H = 16.96 (p = 0.0493); Anderson-Darling k = 10: 2.38 (p ≈ 0.0223, clipped to [0.001, 0.25]); Δn: KW p = 4.84e-07
+Density (accepted / usable area): global 102 ± 6 mm⁻²; per field med1 69±17, med2 286±34, med3 33±12, med4 90±19, med5 65±16, med6 232±31, med7 49±14, med8 78±18, med9 86±19, med10 118±22, med11 16±8; X² = 166.6 (dof 10, p = 1.43e-30; dispersion index 16.66)
+Clark-Evans R_CE (1 = random): med1 0.99±0.14, med2 0.68±0.07, med3 0.45±0.21, med4 0.82±0.12, med5 0.75±0.15, med6 0.89±0.07, med7 0.79±0.17, med8 1.06±0.13, med9 0.90±0.13, med10 1.06±0.11, med11 1.09±0.30
+Structure: median Δn 0.0218 [quartiles 0.0204, 0.0232] (± 0.0034 syst.); median h_φ/2R̂ 1.06 [1.02, 1.12]; Spearman(R, Δn) = 0.17 (p = 0.00961)
+Per field:
+  med1: N = 12, R̄ = 2.191 ± 0.096 µm, spread 0.332, median Δn 0.0228; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 76/113; classes {'artifact': 28, 'border': 21, 'close': 3, 'dn_low': 2, 'isolated': 14, 'negative': 30, 'not_sphere': 127, 'small': 12}; 2329 MB, 22.6 min
+  med2: N = 63, R̄ = 2.114 ± 0.049 µm, spread 0.387, median Δn 0.0210; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 151/165; classes {'artifact': 29, 'border': 19, 'close': 2, 'dn_low': 2, 'isolated': 68, 'negative': 13, 'not_sphere': 162, 'small': 7}; 2263 MB, 22.5 min
+  med3: N = 5, R̄ = 2.563 ± 0.380 µm, spread 0.850, median Δn 0.0181; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 50/74; classes {'artifact': 38, 'border': 25, 'close': 1, 'dn_low': 2, 'isolated': 7, 'negative': 30, 'not_sphere': 49, 'small': 2}; 2335 MB, 46.8 min
+  med4: N = 19, R̄ = 2.341 ± 0.085 µm, spread 0.361, median Δn 0.0235; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 77/99; classes {'artifact': 30, 'border': 21, 'close': 2, 'isolated': 20, 'negative': 23, 'not_sphere': 106, 'small': 3}; 2118 MB, 47.0 min
+  med5: N = 13, R̄ = 2.138 ± 0.105 µm, spread 0.388, median Δn 0.0226; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 132/169; classes {'artifact': 30, 'border': 17, 'close': 3, 'dn_low': 4, 'isolated': 13, 'negative': 38, 'not_sphere': 183, 'small': 12}; 2328 MB, 55.9 min
+  med6: N = 50, R̄ = 2.120 ± 0.056 µm, spread 0.399, median Δn 0.0219; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 139/163; classes {'artifact': 24, 'border': 34, 'close': 6, 'dn_low': 5, 'isolated': 51, 'negative': 38, 'not_sphere': 85, 'small': 10}; 2324 MB, 55.8 min
+  med7: N = 1 (no statistics), median Δn 0.0216; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 138/177; classes {'artifact': 26, 'border': 26, 'close': 1, 'dn_low': 5, 'isolated': 11, 'negative': 37, 'not_sphere': 183, 'small': 52, 'strong': 4}; 2465 MB, 44.0 min
+  med8: N = 16, R̄ = 2.260 ± 0.080 µm, spread 0.323, median Δn 0.0225; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 84/112; classes {'artifact': 33, 'border': 15, 'close': 1, 'dn_low': 1, 'isolated': 18, 'negative': 32, 'not_sphere': 86, 'small': 7}; 2324 MB, 43.5 min
+  med9: N = 8, R̄ = 2.143 ± 0.151 µm, spread 0.434, median Δn 0.0230; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 70/95; classes {'artifact': 34, 'border': 21, 'close': 5, 'isolated': 16, 'negative': 19, 'not_sphere': 86, 'small': 8}; 2183 MB, 23.4 min
+  med10: N = 29, R̄ = 1.937 ± 0.058 µm, spread 0.306, median Δn 0.0216; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 99/120; classes {'artifact': 27, 'border': 17, 'dn_low': 3, 'isolated': 29, 'negative': 13, 'not_sphere': 115, 'small': 8}; 2182 MB, 24.1 min
+  med11: N = 4, R̄ = 2.118 ± 0.152 µm, spread 0.308, median Δn 0.0208; h 96.60 mm, NA 0.0722, synth. NA 0.645, LEDs 437; checkerboard 108/154; classes {'artifact': 30, 'border': 12, 'isolated': 4, 'negative': 41, 'not_sphere': 177, 'small': 13}; 2040 MB, 17.1 min
+Execution: 2 processes × 1 threads (2 cores, 11.5 GB free, ~3.1 GB per field estimated); total 14.0 min (sum over the fields 402.8 min)

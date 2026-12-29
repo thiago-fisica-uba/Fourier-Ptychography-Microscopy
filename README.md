@@ -3,7 +3,7 @@ Calibration and error quantification in a microscope using Fourier ptychography
 
 A 2.5×/0.07 objective and a 21 × 21 LED array image polyamide-12 particles in DMSO. The code calibrates the instrument from
 its own images, reconstructs amplitude and phase with [fpm-rs](https://github.com/hgrecco/fpm-rs), fits a sphere to every
-particle and measures how much the fitted radius changes when each calibration parameter is wrong. A second program does
+particle and measures how much the fitted radius and index contrast change when each calibration parameter is wrong. A second program does
 the same with simulated images of known spheres.
 
 Laboratorio de Electrónica Cuántica, Departamento de Física, FCEN, Universidad de Buenos Aires.
@@ -12,8 +12,8 @@ Laboratorio de Electrónica Cuántica, Departamento de Física, FCEN, Universida
 
 | Folder | What it holds |
 |---|---|
-| `analysis/` | Measured data. `fpm_pipeline.py`: calibration, reconstruction, detection and sphere fit. `radius_budget.py`: change of the radius with each parameter. `paper_figures.py`: final figures and tables. |
-| `simulations/` | `fpm_simulations.py`: the nine simulated studies (S1–S9), with its own README. |
+| `analysis/` | Measured data. `fpm_pipeline.py`: calibration, reconstruction, detection and sphere fit. `radius_budget.py`: change of radius and contrast with each parameter, other checks of the calibration. `paper_figures.py`: final figures and tables. |
+| `simulations/` | `fpm_simulations.py`: ten simulated studies (S1–S10), with its own README. |
 | `data/` | Raw images, one `.tar.xz` per field of view. |
 | `results/` | Tables (`.csv`, `.json`) and text reports written by the programs. |
 | `figures/` | Every figure with a caption: [measured data](figures/measured/README.md), [simulations](figures/simulations/README.md). |
