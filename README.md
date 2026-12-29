@@ -1,4 +1,4 @@
-# LEC-Internship
+# Fourier-Ptychography-Microscopy
 Raw images, analysis code and simulations that measure how calibration errors of an LED-array Fourier ptychographic
 microscope change the fitted radius and refractive-index contrast of polymer microspheres.
 
