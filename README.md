@@ -1,10 +1,13 @@
 # LEC-Internship
-Calibration and error quantification in a microscope using Fourier ptychography
+Raw images, analysis code and simulations that measure how calibration errors of an LED-array Fourier ptychographic
+microscope change the fitted radius and refractive-index contrast of polymer microspheres.
 
-A 2.5×/0.07 objective and a 21 × 21 LED array image polyamide-12 particles in DMSO. The code calibrates the instrument from
-its own images, reconstructs amplitude and phase with [fpm-rs](https://github.com/hgrecco/fpm-rs), fits a sphere to every
-particle and measures how much the fitted radius and index contrast change when each calibration parameter is wrong. A second program does
-the same with simulated images of known spheres.
+The sample is polyamide-12 particles in DMSO, imaged with a 2.5×/0.07 objective and 21 × 21 LEDs in eleven fields of view.
+
+- **Measured data:** the code calibrates the LED array and the pupil from the images themselves, reconstructs amplitude and
+  phase with [fpm-rs](https://github.com/hgrecco/fpm-rs) and fits a sphere to every particle. It then repeats the
+  reconstruction with one wrong calibration parameter at a time and compares each particle with itself.
+- **Simulations:** a second program does the same with simulated images of spheres of known size and contrast.
 
 Laboratorio de Electrónica Cuántica, Departamento de Física, FCEN, Universidad de Buenos Aires.
 
